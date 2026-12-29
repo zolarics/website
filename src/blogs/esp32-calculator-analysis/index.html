@@ -7,22 +7,22 @@ css: /_assets/css/blog.css
 description: 12-29-2026
 ---
 
-On October 23rd, I published my first personal project: a basic 4 function calculator written in C. The codebase is a mess, but i'm happy with how it turned out. 
+On October 23rd, I published my first personal project: a basic 4 function calculator written in C. The codebase is a mess, but I'm happy with how it turned out. 
 <br>
 The difficulty came from the actual calculation of the input. The final function used to calculate the input is 636 lines long, or 62.35% of the entire program (this is including whitespace). I would work on the program about 2-3 days a week, with most of that time being dedicated towards the calculation function. Theres a few things I want to reflect on about the project, and some explanations I want to write out for decisions in the project.
 <br>
 <br>
-<p class="underlined header-text">The Logic behind the Program</p>
+<p class="underlined header-text">The Logic Behind the Program</p>
 <br>
 I started writing this program after I had learned variables, if statements, loops, functions, and arrays. To me, that was all I needed to start writing this program. This was because when I was drafting the logic, I found that I could accomplish everything using arrays and loops (go figure). The idea was to break the equation into "blocks" that would be solved one after another. These blocks would be defined by the usage of parenthesis, and it would work outwards.
 <br>
 <br>
-From there, it was just about parsing the blocks and whatever was in them in order to perform the math. Operators had an array with their weights, and a loop would read through all of the characters in a block and check their weightin relation to PEMDAS, assuming they were an operator. Once the loop found what it needed, it would grab the numbers to the left and right. It did this by scanning every individual character in a direction until it found a parenthesis or an operator, before then re-assembling it into a number. Finally, it would perform the calculation, and then store the result "in" that operator. For future operations, the scanning would check the operator it was meant to stop at to see if it was solved. If it was, then the program pulled out the stored number, and used that instead. This is what allowed PEMDAS to function. Parenthesis were handled in a similar fashion, with the difference being that results being stored in an array meant for blocks instead of operators.
+From there, it was just about parsing the blocks and whatever was in them in order to perform the math. Operators had an array with their weights, and a loop would read through all of the characters in a block and check their weight in relation to PEMDAS, assuming they were an operator. Once the loop found what it needed, it would grab the numbers to the left and right. It did this by scanning every individual character in a direction until it found a parenthesis or an operator, before then re-assembling it into a number. Finally, it would perform the calculation, and then store the result "in" that operator. For future operations, the scanning would check the operator it was meant to stop at to see if it was solved. If it was, then the program pulled out the stored number, and used that instead. This is what allowed PEMDAS to function. Parentheses were handled in a similar fashion, with the difference being that results being stored in an array meant for blocks instead of operators.
 <br>
 <br>
 This was the idea, and it seemed simple at first, but writing it was extremely difficult. There's a lot more detail in the comments I left in the code, but in short, there were two main issues. The first is that operators could pull from "outdated" operations. Take the equation:
 <br> (1 * 4 + 3 / 2) <br>
-The current logic would evalulate the * operator, then the /, and then finally the +. Internally, this gives the operators the following values:
+The current logic would evaluate the * operator, then the /, and then finally the +. Internally, this gives the operators the following values:
 <br>
 <br>
 * : 4
@@ -55,9 +55,9 @@ Expected Block Value: 4.5
 <br>
 The problem is that the - operator would stop scanning for numbers at the / operator, and pull its stored number, when it needs to instead pull the number stored in the + operator. The way this was fixed was by checking all of the operators to the left to see if they were all solved. If they were, then the program grabbed the most recently solved value and forced it to be the operator's left number.
 
-The second problem was with the parenthesis. I wanted to have the program be able to calculate negative numbers about 3 weeks into the project, but the logic behind the parenthesis made doing this difficult. A negative sign was determined by the same character used for minus, "-", and was checked for by looking to see if the "number" to its left was just an operator or a parenthesis. This enabled negative numbers at first, but I had overlooked a potential case with standalone negative numbers.
+The second problem was with the parentheses. I wanted to have the program be able to calculate negative numbers about 3 weeks into the project, but the logic behind the parentheses made doing this difficult. A negative sign was determined by the same character used for minus, "-", and was checked for by looking to see if the "number" to its left was just an operator or a parentheses. This enabled negative numbers at first, but I had overlooked a potential case with standalone negative numbers.
 
-Negative numbers on their own in equations are wrapped in parenthesis, such as 5 + (-6). The issue is that blocks get their values from whatever the last operator calculated in them had as its value. With that in mind, an equation like 5 + (-6) would return you 5, since (-6) as a block technically has no operators. Therefore, if you want to write out negative numbers on their own, you have to write 5 + -6, which is something I'd like to fix in future versions.
+Negative numbers on their own in equations are wrapped in parentheses, such as 5 + (-6). The issue is that blocks get their values from whatever the last operator calculated in them had as its value. With that in mind, an equation like 5 + (-6) would return you 5, since (-6) as a block technically has no operators. Therefore, if you want to write out negative numbers on their own, you have to write 5 + -6, which is something I'd like to fix in future versions.
 <br>
 <br>
 <p class="underlined header-text">Lack of math.h (and probably other libraries)</p>
@@ -65,16 +65,19 @@ Negative numbers on their own in equations are wrapped in parenthesis, such as 5
 <img id="blog_image" src="/_assets/images/blogImages/math_h_replacements.png">
 <br>
 <br>
-These two functions are used to get the absolute value of a number, and to raise a number to some power. Theres a header file in C (math.h) which contains two functions for this behavior already: abs() and pow(). When I was writing the main function for calculating input, I was writing it in a seperate file, and compiling it with gcc. This made testing the function a lot easier, since I wouldn't have to wait for ardunio to compile and then upload the code to the esp32. When it came time to use the abs and pow functions, I kept getting errors trying to include math.h. I tried to reinstall gcc, but the problem wasn't fixed. Since I knew what the functions needed to do, I ended up writing them myself, since I didn't want to bother with troubleshooting at the time.
+These two functions are used to get the absolute value of a number, and to raise a number to some power. Theres a header file in C (math.h) which contains two functions for this behavior already: abs() and pow(). When I was writing the main function for calculating input, I was writing it in a separate file, and compiling it with gcc. This made testing the function a lot easier, since I wouldn't have to wait for arduino to compile and then upload the code to the esp32. When it came time to use the abs and pow functions, I kept getting errors trying to include math.h. I tried to reinstall gcc, but the problem wasn't fixed. Since I knew what the functions needed to do, I ended up writing them myself, since I didn't want to bother with troubleshooting at the time.
 <br>
 <br>
-Furthermore, there are a few parts in the code that likely have libraries/functions somewhere online that can be imported into the project. When I thought looking for some, I figured that making these functions myself would be better practice, so I tried to use as little libraries as possible. The only exception to this is stdbool.h, since I wanted to see if it was any different than an int value of 0 or 1. I originally thought that stdbool.h would allow you to use variables that were less in size compared to integers or characters, but appearently its just used to make true/false statements easier to read.
+Furthermore, there are a few parts in the code that likely have libraries/functions somewhere online that can be imported into the project. When I thought about looking for some, I figured that making these functions myself would be better practice, so I tried to use as little libraries as possible. The only exception to this is stdbool.h, since I wanted to see if it was any different than an int value of 0 or 1. I originally thought that stdbool.h would allow you to use variables that were less in size compared to integers or characters, but apparently its just used to make true/false statements easier to read.
 <br>
 <br>
 <p class="underlined header-text"> Switch cases, a lot of them </p>
 <br>
 In my previous blog post, I mentioned how I had talked to a professor of mine to figure out how I would start programming an esp32. After I completed the calculator, I sent that same professor my source code so they could take a look. I got a response back saying that they were fond of the work, but also made a note that my appeal for switch cases was "interesting". When switch cases were introduced to me, I saw their value pretty quickly. For example, take this function that converts a character into a number:
+<br>
+<br>
 <img id="blog_image" src="/_assets/images/blogImages/get_number_from_string.png">
+<br>
 <br>
 Switch cases here look a lot nicer, and are-in my opinion-easier to write then 10 different if statements one after another. They would serve the same purpose, but a switch case is what came to mind first when writing this function, so thats what I went with.
 <br>
@@ -86,4 +89,4 @@ The last thing I want to note is how readable the program is. I never taught mys
 <br>
 <p class="underlined header-text"> Conclusion </p>
 <br>
-That's all I'd like to say about the project for now. Overall, I like the logic I put together, especially for a first attempt. It does its job well enough and theres only a few flaws to it. I'm aware this blog post is being uploaded months after the project was uploaded, cutting it close to the new year. I've been busy with college and other personal projects, and I procrastinated writing this for quite a while. Thanks for your paitence if you've been following, I really appreciate it. Until I decide to post again, take care.
+That's all I'd like to say about the project for now. Overall, I like the logic I put together, especially for a first attempt. It does its job well enough and theres only a few flaws to it. I'm aware this blog post is being uploaded months after the project was uploaded, cutting it close to the new year. I've been busy with college and other personal projects, and I procrastinated writing this for quite a while. Thanks for your patience if you've been following, I really appreciate it. Until I decide to post again, take care.
